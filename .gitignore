@@ -135,3 +135,6 @@ cython_debug/
 
 # Test project data
 test_*
+# ...but keep the actual test suite (the rule above would otherwise
+# exclude conventional test_*.py files under tests/)
+!tests/**/*.py

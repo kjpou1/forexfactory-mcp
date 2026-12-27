@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install system deps needed for playwright
+# Install system deps needed for the browser backends (playwright/camoufox)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl wget gnupg ca-certificates \
     fonts-liberation libasound2 libatk1.0-0 libcups2 libdbus-1-3 \
@@ -22,6 +22,9 @@ COPY . ./
 
 # Install project deps
 RUN uv pip install --system -e .
+
+# Fetch the Camoufox browser build (default scraper backend; one-time download)
+RUN python -m camoufox fetch
 
 # Ensure src is on path
 ENV PYTHONPATH=/app/src

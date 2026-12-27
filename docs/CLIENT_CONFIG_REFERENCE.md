@@ -171,7 +171,7 @@ This tool allows me to fetch forex/economic calendar events for various time per
 | **No tools listed**              | Invalid JSON or wrong path   | Validate JSON and restart Claude              |
 | **Command not found: uv/docker** | Path or missing installation | Run `which uv` or `docker info`               |
 | **Server exits instantly**       | Wrong directory path         | Ensure repo path ends in `/forexfactory-mcp/` |
-| **Claude hangs**                 | Playwright cold start        | Wait 10–15s or prebuild Docker image          |
+| **Claude hangs**                 | Browser cold start (Camoufox / Playwright) | Wait 10–15s or prebuild Docker image |
 
 ---
 

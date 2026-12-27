@@ -45,7 +45,17 @@ class Settings(BaseSettings):
 
     # === Core configuration values ===
     BASE_URL: str = "https://www.forexfactory.com"
-    SCRAPER_TIMEOUT_MS: int = 5000  # Default 5s (Playwright expects ms)
+    SCRAPER_TIMEOUT_MS: int = 5000  # Default 5s (browser expects ms)
+
+    # === Scraper browser backend ===
+    # "camoufox" (default) uses the stealth Camoufox browser, which passes the
+    # site's Cloudflare challenge where headless Chromium is blocked.
+    # "playwright" is an explicit fallback to the original headless Chromium
+    # path (kept for environments where Camoufox cannot be installed).
+    # Note: Camoufox starts more slowly than Chromium, so the effective
+    # timeout is raised to at least SCRAPER_MIN_TIMEOUT_MS for that backend.
+    SCRAPER_BACKEND: str = "camoufox"
+    SCRAPER_MIN_TIMEOUT_MS: int = 30000  # floor applied to the Camoufox backend
 
     # === MCP namespace ===
     NAMESPACE: str = "ffcal"
