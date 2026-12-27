@@ -127,14 +127,27 @@ cd forexfactory-mcp
 # Install dependencies
 uv sync   # or: pip install -e .
 
-# Install Playwright browser binaries
-uv run playwright install chromium
+# Fetch the Camoufox browser (one-time download, required)
+uv run python -m camoufox fetch
 # or, if using pip/venv:
-playwright install chromium
+python -m camoufox fetch
+
+# (Optional) Only if you opt into the Chromium fallback via
+# SCRAPER_BACKEND=playwright — headless Chromium is usually blocked
+# by the site's Cloudflare protection:
+# uv run playwright install chromium
 
 # Copy example environment and adjust if needed
 cp .env.example .env
 ```
+
+> **Note:** ForexFactory is behind Cloudflare. The default scraper backend is
+> [Camoufox](https://github.com/daijro/camoufox) (a stealth Firefox build), which
+> passes the challenge where headless Chromium is served an interstitial. If a
+> scrape is ever blocked, the server now raises an explicit `CloudflareChallengeError`
+> (surfaced as a tool error / resource `error` field) instead of silently
+> returning zero events. Consecutive rapid scrapes can be rate-limited by the
+> site — allow a short cooldown between runs.
 
 ---
 
@@ -288,14 +301,15 @@ Includes:
 
 ## ⚙️ Configuration
 
-| Variable             | Default      | Description                             |
-| -------------------- | ------------ | --------------------------------------- |
-| `NAMESPACE`          | `ffcal`      | Namespace prefix                        |
-| `MCP_TRANSPORT`      | `stdio`      | Transport type (`stdio`, `http`, `sse`) |
-| `MCP_HOST`           | `127.0.0.1`  | Host for HTTP/SSE                       |
-| `MCP_PORT`           | `8000`       | Port for HTTP/SSE                       |
-| `SCRAPER_TIMEOUT_MS` | `5000`       | Playwright timeout                      |
-| `LOCAL_TIMEZONE`     | System local | Timezone override                       |
+| Variable             | Default      | Description                                          |
+| -------------------- | ------------ | ---------------------------------------------------- |
+| `NAMESPACE`          | `ffcal`      | Namespace prefix                                     |
+| `MCP_TRANSPORT`      | `stdio`      | Transport type (`stdio`, `http`, `sse`)              |
+| `MCP_HOST`           | `127.0.0.1`  | Host for HTTP/SSE                                    |
+| `MCP_PORT`           | `8000`       | Port for HTTP/SSE                                    |
+| `SCRAPER_BACKEND`    | `camoufox`   | Browser backend (`camoufox` or `playwright`)         |
+| `SCRAPER_TIMEOUT_MS` | `5000`       | Browser timeout (30s floor on the Camoufox backend)  |
+| `LOCAL_TIMEZONE`     | System local | Timezone override                                    |
 
 ---
 
@@ -374,7 +388,13 @@ docker compose run --rm -e MCP_PORT=8080 forexfactory_mcp
 
 ### 🔐 4. Browser fails
 
-Install Chromium:
+Fetch the Camoufox browser (default backend):
+
+```bash
+docker compose run forexfactory_mcp python -m camoufox fetch
+```
+
+If you explicitly use the Chromium fallback (`SCRAPER_BACKEND=playwright`):
 
 ```bash
 docker compose run forexfactory_mcp playwright install chromium

@@ -4,12 +4,18 @@ version = "0.1.0"
 description = "MCP server exposing ForexFactory calendar as resources, prompts, and tools"
 requires-python = ">=3.12"
 dependencies = [
+    "camoufox>=0.4.11",
     "fastmcp>=2.12.3",
     "httpx>=0.28.1",
     "mcp[cli]>=1.14.1",
     "pandas>=2.3.2",
     "playwright>=1.55.0",
     "tzlocal>=5.3.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
 ]
 
 [project.scripts]
